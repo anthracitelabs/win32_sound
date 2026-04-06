@@ -16,7 +16,7 @@ struct game_sound_output_buffer
 {
   int SamplesPerSecond;
   int SampleCount;
-  s16* Samples;
+  u8* Samples;
 };
 
 #define SOUND_H

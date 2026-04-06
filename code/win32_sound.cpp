@@ -63,7 +63,7 @@ internal void Win32InitDSound(HWND Window, s32 SamplesPerSecond, s32 BufferSize)
           WaveFormat.wFormatTag = WAVE_FORMAT_PCM; /* wFormatTag: The format of the waveform-audio. We're going to be working with the PCM method (i.e. Pulse-Code Modulation), so the format tag would be WAVE_FORMAT_PCM. */
           WaveFormat.nChannels = 2; /* We want stereo sound, so we pass 2. */
           WaveFormat.nSamplesPerSec = SamplesPerSecond; /* We're going to have it passed as a parameter to our function */
-          WaveFormat.wBitsPerSample = 16; /* We want 16 bits per sample (CD quality), so that's what we're going to pass. */
+          WaveFormat.wBitsPerSample = 8; /* We want 16 bits per sample (CD quality), so that's what we're going to pass. */
           WaveFormat.nBlockAlign = (WaveFormat.nChannels * WaveFormat.wBitsPerSample) / 8; /* How many bytes are there per unit of samples.
                                         * Since we pass two channels in Left-Right sequence, we can simply compute nChannels times wBitsPerSample, divided by the number of bits in a byte (8). */
           WaveFormat.nAvgBytesPerSec = WaveFormat.nSamplesPerSec * WaveFormat.nBlockAlign; /* How many bytes will the samples occupy in one second. We can calculate it by multiplying nSamplesPerSecond for nBlockAlign. */
@@ -153,8 +153,8 @@ internal void Win32FillSoundBuffer(win32_sound_output *SoundOutput, DWORD ByteTo
                     0)))
     {
         DWORD Region1SampleCount = Region1Size / SoundOutput->BytesPerSample;
-        s16 *DestSample = (s16 *)Region1;
-        s16 *SourceSample = SourceBuffer->Samples;
+        u8 *DestSample = (u8 *)Region1;
+        u8 *SourceSample = SourceBuffer->Samples;
 
         for (DWORD SampleIndex = 0; SampleIndex < Region1SampleCount; ++SampleIndex)
         {
@@ -164,7 +164,7 @@ internal void Win32FillSoundBuffer(win32_sound_output *SoundOutput, DWORD ByteTo
         }
 
         DWORD Region2SampleCount = Region2Size / SoundOutput->BytesPerSample;
-        DestSample = (s16 *)Region2;
+        DestSample = (u8 *)Region2;
         for (DWORD SampleIndex = 0; SampleIndex < Region2SampleCount; ++SampleIndex)
         {
             *DestSample++ = *SourceSample++;
@@ -329,7 +329,7 @@ int CALLBACK WinMain(HINSTANCE Instance, HINSTANCE PrevInstance, LPSTR CommandeL
             win32_sound_output SoundOutput = {};
 
             SoundOutput.SamplesPerSecond = 4000;
-            SoundOutput.BytesPerSample = sizeof(s16) * 2;
+            SoundOutput.BytesPerSample = sizeof(u8) * 2;
             SoundOutput.SecondaryBufferSize = SoundOutput.SamplesPerSecond * SoundOutput.BytesPerSample;
             SoundOutput.LatencySampleCount = FramesOfAudioLatency * (SoundOutput.SamplesPerSecond / GameUpdateHz);
 
@@ -337,7 +337,7 @@ int CALLBACK WinMain(HINSTANCE Instance, HINSTANCE PrevInstance, LPSTR CommandeL
             Win32ClearBuffer(&SoundOutput);
             GlobalSecondaryBuffer->Play(0, 0, DSBPLAY_LOOPING);
 
-            s16 *Samples = (s16 *)VirtualAlloc(0, SoundOutput.SecondaryBufferSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+            u8 *Samples = (u8 *)VirtualAlloc(0, SoundOutput.SecondaryBufferSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
 
             LARGE_INTEGER LastCounter = Win32GetWallClock();
 

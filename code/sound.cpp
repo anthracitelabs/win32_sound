@@ -6,24 +6,34 @@
 
 internal void GameOutputSound(game_sound_output_buffer *SoundBuffer, int ToneHz)
 {
-    s16 *SampleOut = SoundBuffer->Samples;
+    u8 *SampleOut = SoundBuffer->Samples;
 
     static size_t WavIndex = 0;
 
     for (int SampleIndex = 0; SampleIndex < SoundBuffer->SampleCount; ++SampleIndex)
     {
-        if(WavIndex == 1870)
+        u8 SampleValue = 0x00;
+
+        if(WavIndex >= 4000)
+        {
+            if((WavIndex - 4000) < 1777)
+                SampleValue = right[WavIndex - 4000];
+        }
+        else if(WavIndex < 1870)
+        {
+            SampleValue = left[WavIndex];
+        }
+
+        *SampleOut++ = SampleValue;
+        *SampleOut++ = SampleValue;
+        
+        if(WavIndex == 8000)
             WavIndex = 0;
-
-        s16 SampleValue = (s16)(left[WavIndex]);
-
-        *SampleOut++ = SampleValue;
-        *SampleOut++ = SampleValue;
-
-        WavIndex++;
+        else
+            WavIndex++;
     }
 }
-
+/*
 internal void GameOutputSound___(game_sound_output_buffer *SoundBuffer, int ToneHz)
 {
     local_persist f32 tSine;
@@ -42,5 +52,5 @@ internal void GameOutputSound___(game_sound_output_buffer *SoundBuffer, int Tone
       
       tSine += 2.0f * Pi32 * 1.0f / (f32)WavePeriod;
     }
-}
+}*/
 
